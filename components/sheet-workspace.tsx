@@ -5,7 +5,7 @@ import {
   ArrowDown, CalendarDays, Check, Clapperboard, Eye, HardDrive, Link2, Printer, UsersRound, X,
 } from "lucide-react";
 import {
-  detailsComplete, emptySheet, isDate, limits, parseCallSheet, parseCast, parseScene, serializeSheet,
+  callSheetSchema, castSchema, dateSchema, detailsSchema, emptySheet, limits, sceneSchema, serializeSheet,
   type CallSheet, type SceneFields, type ShootDetails,
 } from "@/lib/call-sheet";
 import { Button } from "@/components/ui/button";
@@ -35,8 +35,8 @@ export function SheetWorkspace() {
     try {
       const stored = localStorage.getItem(storageKey);
       if (stored !== null) {
-        const restored = parseCallSheet(JSON.parse(stored));
-        if (restored) sheet = restored;
+        const restored = callSheetSchema.safeParse(JSON.parse(stored));
+        if (restored.success) sheet = restored.data;
         else storageMessage = "Saved draft could not be read";
       }
     } catch {
@@ -74,7 +74,7 @@ export function SheetWorkspace() {
 
   function openShare() {
     if (!detailsForm.current?.reportValidity()) return;
-    if (!detailsComplete(details)) {
+    if (!detailsSchema.safeParse(details).success) {
       setShareError("Enter the shoot date, location, and general call time to share.");
       return;
     }
@@ -140,7 +140,7 @@ export function SheetWorkspace() {
                   <label className="field-label">
                     Shoot date
                     <Input type="date" value={details.date} required min="0001-01-01" max="9999-12-31"
-                      onChange={(event) => changeDetails("date", isDate(event.target.value) ? event.target.value : "")} />
+                      onChange={(event) => changeDetails("date", dateSchema.safeParse(event.target.value).success ? event.target.value : "")} />
                   </label>
                   <label className="field-label">
                     General call time
@@ -163,11 +163,14 @@ export function SheetWorkspace() {
                 entries={sheet.scenes}
                 initialValues={{ number: "", description: "", time: "" }}
                 fields={sceneFields}
-                parse={parseScene}
+                schema={sceneSchema}
                 summarize={(scene) => ({ title: `Scene ${scene.number}`, subtitle: scene.description })}
                 onChange={(scenes) => save({ ...sheet, scenes })}
               >
-                <SceneHelper onImport={addReviewedScenes} />
+                <SceneHelper
+                  onImport={addReviewedScenes}
+                  recentScenes={sheet.scenes.slice(-2).map(({ number, description }) => ({ number, description }))}
+                />
               </EntryEditor>
 
               <EntryEditor
@@ -178,7 +181,7 @@ export function SheetWorkspace() {
                 entries={sheet.cast}
                 initialValues={{ actor: "", character: "", time: "" }}
                 fields={castFields}
-                parse={parseCast}
+                schema={castSchema}
                 summarize={(member) => ({ title: member.actor, subtitle: member.character })}
                 onChange={(cast) => save({ ...sheet, cast })}
               />

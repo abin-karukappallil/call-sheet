@@ -1,10 +1,10 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import type { z } from "zod";
 import { formatTime, limits } from "@/lib/call-sheet";
 import { Button } from "@/components/ui/button";
 import { EditorSection } from "./editor-section";
 import { EntryFields } from "./entry-fields";
-import type { ComponentProps } from "react";
 
 interface EntryEditorProps<T extends { time: string }> {
   id: string;
@@ -14,7 +14,7 @@ interface EntryEditorProps<T extends { time: string }> {
   entries: (T & { id: string })[];
   initialValues: T;
   fields: ComponentProps<typeof EntryFields<T>>["fields"];
-  parse: (value: unknown) => T | null;
+  schema: z.ZodType<T>;
   summarize: (entry: T) => { title: string; subtitle?: string };
   onChange: (entries: (T & { id: string })[]) => void;
   children?: ReactNode;
@@ -28,7 +28,7 @@ export function EntryEditor<T extends { time: string }>({
   entries,
   initialValues,
   fields,
-  parse,
+  schema,
   summarize,
   onChange,
   children,
@@ -46,11 +46,12 @@ export function EntryEditor<T extends { time: string }>({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const valid = parse(draft);
-    if (!valid) {
+    const parsed = schema.safeParse(draft);
+    if (!parsed.success) {
       setError(`Enter valid values for all ${singular} fields.`);
       return;
     }
+    const valid = parsed.data;
 
     if (editingId) {
       onChange(entries.map((entry) => entry.id === editingId ? { ...valid, id: editingId } : entry));

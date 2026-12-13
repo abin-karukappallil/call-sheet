@@ -1,55 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { parseReviewScenes, validateExtraction } from "../lib/scene-extraction";
+import { maxExtractedScenes, parseReviewScenes } from "../lib/scene-extraction";
 
-const first = {
-  source: "Scene 1: Hero enters the office at 8 AM",
-  number: "1",
-  description: "Hero enters the office",
-  sourceTime: "8 AM",
-};
-const second = {
-  source: "Scene 2A - Restaurant conversation at 10:30 AM",
-  number: "2A",
-  description: "Restaurant conversation",
-  sourceTime: "10:30 AM",
-};
-const third = {
-  source: "Scene 5 - Outdoor action sequence at 2 PM",
-  number: "5",
-  description: "Outdoor action sequence",
-  sourceTime: "2 PM",
-};
+const scenes = [
+  { number: "01", description: "Hero enters the office", time: "08:00" },
+  { number: "2A", description: "Restaurant conversation", time: "10:30" },
+  { number: "5", description: "Outdoor action sequence", time: "14:00" },
+];
 
 describe("AI scene extraction", () => {
-  it("verifies quotes and normalizes explicitly stated times", () => {
-    const scenes = [first, second, third];
-    expect(validateExtraction({ scenes }, scenes.map(({ source }) => source).join("\n"))).toEqual([
-      { number: "1", description: first.description, time: "08:00" },
-      { number: "2A", description: second.description, time: "10:30" },
-      { number: "5", description: third.description, time: "14:00" },
-    ]);
+  it("reads the prompt's JSON format and preserves scene order and identifiers", () => {
+    expect(parseReviewScenes({ scenes })).toEqual(scenes);
+    expect(parseReviewScenes({ scenes: [] })).toEqual([]);
   });
 
-  it("leaves missing and ambiguous information blank for review", () => {
-    const source = "Scene 3B - Train arrives at 7";
-    const scenes = [{ source, number: "3B", description: null, sourceTime: "7" }];
-    expect(validateExtraction({ scenes }, source)).toEqual([{ number: "3B", description: "", time: "" }]);
+  it("keeps missing details blank for review", () => {
+    const partialScenes = [
+      { number: "3B", description: "", time: "" },
+      { number: "", description: "Train arrives", time: "07:00" },
+    ];
+    expect(parseReviewScenes({ scenes: partialScenes })).toEqual(partialScenes);
   });
 
-  it("rejects invented details, incomplete objects, and malformed responses", () => {
-    expect(validateExtraction({ scenes: [{ ...first, number: "12" }] }, first.source)).toBeNull();
-    expect(validateExtraction({ scenes: [{ ...first, description: "Hero leaves the office" }] }, first.source)).toBeNull();
-    expect(validateExtraction({ scenes: [{ ...first, sourceTime: "10 AM" }] }, first.source)).toBeNull();
-    expect(validateExtraction({ scenes: [{ ...second, sourceTime: "30 AM" }] }, second.source)).toBeNull();
-    expect(validateExtraction({ scenes: [{ ...first, sourceTime: undefined }] }, first.source)).toBeNull();
-    expect(validateExtraction({ scenes: [42] }, "")).toBeNull();
-    expect(validateExtraction({ scenes: [] }, "Unrelated notes")).toEqual([]);
+  it("rejects malformed or oversized responses", () => {
+    expect(parseReviewScenes(null)).toBeNull();
+    expect(parseReviewScenes({ scenes: "wrong shape" })).toBeNull();
+    expect(parseReviewScenes({ scenes: [42] })).toBeNull();
+    expect(parseReviewScenes({ scenes: [{ number: "1", description: "Opening" }] })).toBeNull();
+    expect(parseReviewScenes({ scenes: [{ ...scenes[0], time: null }] })).toBeNull();
+    expect(parseReviewScenes({ scenes: [{ ...scenes[0], sourceTime: "8 AM" }] })).toBeNull();
+    expect(parseReviewScenes({ scenes: Array(maxExtractedScenes + 1).fill(scenes[0]) })).toBeNull();
   });
 
-  it("validates partial rows sent to the review form", () => {
-    expect(parseReviewScenes({ scenes: [{ number: "2A", description: "Conversation", time: "" }] }))
-      .toEqual([{ number: "2A", description: "Conversation", time: "" }]);
-    expect(parseReviewScenes({ scenes: [{ number: "2A", description: "Conversation", time: "26:30" }] })).toBeNull();
-    expect(parseReviewScenes({ scenes: [{ number: "2-A", description: "Conversation", time: "10:30" }] })).toBeNull();
+  it("checks identifiers, field lengths, and normalized times before showing review rows", () => {
+    expect(parseReviewScenes({ scenes: [{ ...scenes[0], time: "26:30" }] })).toBeNull();
+    expect(parseReviewScenes({ scenes: [{ ...scenes[0], time: "8 AM" }] })).toBeNull();
+    expect(parseReviewScenes({ scenes: [{ ...scenes[0], number: "2-A" }] })).toBeNull();
+    expect(parseReviewScenes({ scenes: [{ ...scenes[0], description: "x".repeat(281) }] })).toBeNull();
   });
 });
