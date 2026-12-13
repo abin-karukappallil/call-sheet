@@ -186,7 +186,7 @@ export function SheetWorkspace() {
           <div className="library-empty print:hidden">
             <CalendarDays size={28} aria-hidden="true" />
             <h2>No call sheets yet</h2>
-            <p>Create a day sheet to start planning your next shoot.</p>
+            <p>Create a call sheet to start planning your next shoot.</p>
             <Button type="button" onClick={createSheet}>Create your first sheet</Button>
           </div>
         ) : <div className="workspace-grid">

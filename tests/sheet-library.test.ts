@@ -51,6 +51,10 @@ describe("saved sheet library", () => {
     const originalId = original.activeId!;
     let library = addSheet(original);
     const nextId = library.activeId!;
+    expect(addSheet(library)).toEqual(library);
+    const reused = addSheet({ ...library, activeId: originalId });
+    expect(reused.activeId).toBe(nextId);
+    expect(reused.sheets).toEqual(library.sheets);
     const nextSheet = { ...emptySheet, details: { date: "2026-12-15", location: "", callTime: "" } };
     library = updateSavedSheet(library, nextId, { sheet: nextSheet });
 
@@ -74,7 +78,7 @@ describe("saved sheet library", () => {
   it("opens another sheet when deleting the current one and preserves the selection when deleting another", () => {
     const first = createSheetLibrary(previousSheet);
     const second = addSheet(first);
-    const third = addSheet(second);
+    const third = addSheet(updateSavedSheet(second, second.activeId!, { sheet: previousSheet }));
 
     const withoutOther = deleteSavedSheet(third, first.activeId!);
     expect(withoutOther.activeId).toBe(third.activeId);

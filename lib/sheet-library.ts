@@ -51,6 +51,15 @@ export function writeSheetLibrary(storage: LibraryStorage, library: SheetLibrary
 }
 
 export function addSheet(library: SheetLibrary): SheetLibrary {
+  const isEmpty = ({ sheet }: SavedSheet) =>
+    !sheet.details.date && !sheet.details.location.trim() && !sheet.details.callTime &&
+    sheet.scenes.length === 0 && sheet.cast.length === 0;
+  const active = library.sheets.find(({ id }) => id === library.activeId);
+  const existing = active && isEmpty(active) ? active : library.sheets.find(isEmpty);
+  if (existing) {
+    return existing.id === library.activeId ? library : { ...library, activeId: existing.id };
+  }
+
   const saved = createSavedSheet();
   return { ...library, activeId: saved.id, sheets: [saved, ...library.sheets] };
 }
