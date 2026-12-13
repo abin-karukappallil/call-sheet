@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { formatTime, limits } from "@/lib/call-sheet";
+import { Button } from "@/components/ui/button";
 import { EditorSection } from "./editor-section";
 import { EntryFields } from "./entry-fields";
 import type { ComponentProps } from "react";
@@ -78,11 +79,11 @@ export function EntryEditor<T extends { time: string }>({
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button className="button button-secondary" type="submit">
+          <Button variant="outline" type="submit">
             {editingId ? <Check size={16} /> : <Plus size={16} />}
             {editingId ? "Save changes" : `Add ${singular}`}
-          </button>
-          {editingId && <button className="button button-quiet" type="button" onClick={resetForm}>Cancel edit</button>}
+          </Button>
+          {editingId && <Button variant="ghost" type="button" onClick={resetForm}>Cancel edit</Button>}
         </div>
         {error && <p className="error-text" role="alert">{error}</p>}
       </form>
@@ -99,9 +100,10 @@ export function EntryEditor<T extends { time: string }>({
                 </div>
                 <time dateTime={entry.time}>{formatTime(entry.time)}</time>
                 <div className="flex">
-                  <button
+                  <Button
                     type="button"
-                    className="icon-button"
+                    variant="ghost"
+                    size="icon"
                     aria-label={`Edit ${summary.title}`}
                     onClick={() => {
                       setDraft(entry);
@@ -109,16 +111,17 @@ export function EntryEditor<T extends { time: string }>({
                       setError("");
                       formRef.current?.querySelector("input")?.focus();
                     }}
-                  ><Pencil size={15} /></button>
-                  <button
+                  ><Pencil size={15} /></Button>
+                  <Button
                     type="button"
-                    className="icon-button danger-button"
+                    variant="destructive-ghost"
+                    size="icon"
                     aria-label={`Remove ${summary.title}`}
                     onClick={() => {
                       onChange(entries.filter(({ id: entryId }) => entryId !== entry.id));
                       if (editingId === entry.id) resetForm();
                     }}
-                  ><Trash2 size={16} /></button>
+                  ><Trash2 size={16} /></Button>
                 </div>
               </li>
             );

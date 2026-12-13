@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { ChevronDown, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
 import { isRecord, parseScene, type SceneFields } from "@/lib/call-sheet";
 import { maxSceneText, parseReviewScenes } from "@/lib/scene-extraction";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { EntryFields, sceneFields } from "./entry-fields";
 
 interface ReviewScene extends SceneFields {
@@ -88,9 +90,9 @@ export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) =>
         <form onSubmit={extract} className="grid gap-3" aria-busy={isLoading}>
           <label className="field-label">
             Scene list
-            <textarea
+            <Textarea
               required
-              className="field min-h-28 resize-y"
+              className="min-h-28"
               placeholder={"Scene 1 - Hero enters the office at 8 AM\nScene 2A - Restaurant conversation at 10:30 AM"}
               maxLength={maxSceneText}
               value={text}
@@ -105,10 +107,10 @@ export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) =>
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-muted">The pasted text is sent to OpenAI.</p>
-            <button className="button button-secondary" type="submit" disabled={isLoading || Boolean(review?.length)}>
+            <Button variant="outline" type="submit" disabled={isLoading || Boolean(review?.length)}>
               {isLoading ? <LoaderCircle size={16} className="motion-safe:animate-spin" /> : <Sparkles size={16} />}
               Extract scenes
-            </button>
+            </Button>
           </div>
         </form>
 
@@ -132,18 +134,18 @@ export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) =>
                     }}
                   />
                 </div>
-                <button className="button button-quiet danger-button" type="button" onClick={() => {
+                <Button variant="destructive-ghost" type="button" onClick={() => {
                   setReview(review.length === 1 ? null : review.filter(({ id }) => id !== scene.id));
                   setError("");
-                }}><Trash2 size={15} /> Remove entry {index + 1}</button>
+                }}><Trash2 size={15} /> Remove entry {index + 1}</Button>
               </fieldset>
             ))}
             <div className="flex flex-wrap gap-2">
-              <button className="button button-primary" type="submit">Add reviewed scenes</button>
-              <button className="button button-quiet" type="button" onClick={() => {
+              <Button type="submit">Add reviewed scenes</Button>
+              <Button variant="ghost" type="button" onClick={() => {
                 setReview(null);
                 setError("");
-              }}>Discard review</button>
+              }}>Discard review</Button>
             </div>
           </form>
         )}

@@ -1,4 +1,5 @@
 import { limits, sceneNumberPattern, type CastFields, type SceneFields } from "@/lib/call-sheet";
+import { Input } from "@/components/ui/input";
 
 interface EntryField<T> {
   key: keyof T & string;
@@ -33,8 +34,7 @@ export function EntryFields<T>({
   return fields.map((field) => (
     <label key={field.key} className="field-label">
       {field.label}
-      <input
-        className="field"
+      <Input
         required
         type={field.type ?? "text"}
         value={String(values[field.key])}

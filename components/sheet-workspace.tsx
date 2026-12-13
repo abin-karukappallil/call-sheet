@@ -8,6 +8,8 @@ import {
   detailsComplete, emptySheet, isDate, limits, parseCallSheet, parseCast, parseScene, serializeSheet,
   type CallSheet, type SceneFields, type ShootDetails,
 } from "@/lib/call-sheet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { EditorSection } from "./editor-section";
 import { EntryEditor } from "./entry-editor";
 import { castFields, sceneFields } from "./entry-fields";
@@ -109,12 +111,12 @@ export function SheetWorkspace() {
             <HardDrive size={15} aria-hidden="true" />
             {draft?.storageMessage ?? "Restoring draft…"}
           </span>
-          <button className="button button-secondary" type="button" disabled={!draft} onClick={() => window.print()}>
+          <Button variant="outline" type="button" disabled={!draft} onClick={() => window.print()}>
             <Printer size={16} /> Print
-          </button>
-          <button className="button button-primary" type="button" aria-haspopup="dialog" disabled={!draft} onClick={openShare}>
+          </Button>
+          <Button type="button" aria-haspopup="dialog" disabled={!draft} onClick={openShare}>
             <Link2 size={17} /> Share link
-          </button>
+          </Button>
         </div>
       </SiteHeader>
 
@@ -124,7 +126,9 @@ export function SheetWorkspace() {
             <h1>Call sheet editor</h1>
             <p>Plan your shoot and give your crew a schedule they can take to set.</p>
           </div>
-          <a className="button button-secondary preview-jump" href="#preview"><Eye size={16} /> Preview <ArrowDown size={14} /></a>
+          <Button asChild variant="outline" className="lg:hidden">
+            <a href="#preview"><Eye size={16} /> Preview <ArrowDown size={14} /></a>
+          </Button>
         </div>
 
         <div className="workspace-grid">
@@ -135,17 +139,17 @@ export function SheetWorkspace() {
                 <form ref={detailsForm} aria-label="Shoot details" onSubmit={(event) => event.preventDefault()} className="details-fields">
                   <label className="field-label">
                     Shoot date
-                    <input className="field" type="date" value={details.date} required min="0001-01-01" max="9999-12-31"
+                    <Input type="date" value={details.date} required min="0001-01-01" max="9999-12-31"
                       onChange={(event) => changeDetails("date", isDate(event.target.value) ? event.target.value : "")} />
                   </label>
                   <label className="field-label">
                     General call time
-                    <input className="field" type="time" value={details.callTime} required
+                    <Input type="time" value={details.callTime} required
                       onChange={(event) => changeDetails("callTime", event.target.value)} />
                   </label>
                   <label className="field-label location-field">
                     Shooting location
-                    <input className="field" value={details.location} placeholder="e.g. Stage 4, Eastside Studios" required maxLength={limits.location}
+                    <Input value={details.location} placeholder="e.g. Stage 4, Eastside Studios" required maxLength={limits.location}
                       onChange={(event) => changeDetails("location", event.target.value)} />
                   </label>
                 </form>
@@ -194,19 +198,19 @@ export function SheetWorkspace() {
         <div className="dialog-heading">
           <div className="section-icon"><Link2 size={19} aria-hidden="true" /></div>
           <form method="dialog" className="ml-auto">
-            <button type="submit" className="icon-button" aria-label="Close share dialog"><X size={19} /></button>
+            <Button type="submit" variant="ghost" size="icon" aria-label="Close share dialog"><X size={19} /></Button>
           </form>
         </div>
         <h2 id="share-title">Share call sheet</h2>
         <p>Anyone with the link can view this snapshot. Future edits stay in your draft.</p>
         <label className="field-label">
           Shareable link
-          <input ref={linkInput} className="field" readOnly value={shareUrl} onFocus={(event) => event.target.select()} />
+          <Input ref={linkInput} readOnly value={shareUrl} onFocus={(event) => event.target.select()} />
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button className="button button-primary" type="button" onClick={copyShare}>
+          <Button type="button" onClick={copyShare}>
             {copyStatus === "Link copied." ? <Check size={17} /> : <Link2 size={17} />} Copy link
-          </button>
+          </Button>
           <span className="text-sm text-muted" role="status">{copyStatus}</span>
         </div>
       </dialog>

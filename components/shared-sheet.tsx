@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import { FileWarning, Printer } from "lucide-react";
 import { deserializeSheet } from "@/lib/call-sheet";
+import { Button } from "@/components/ui/button";
 import { SheetPreview } from "./sheet-preview";
 import { SiteHeader } from "./site-header";
 
@@ -19,9 +20,9 @@ export function SharedSheet() {
   return (
     <>
       <SiteHeader>
-        {sheet && <button type="button" className="button button-secondary" onClick={() => window.print()}>
+        {sheet && <Button type="button" variant="outline" onClick={() => window.print()}>
           <Printer size={16} /> Print
-        </button>}
+        </Button>}
       </SiteHeader>
       <main id="main-content" className="page-width shared-page">
         <h1 className="sr-only">Shared call sheet</h1>
@@ -37,7 +38,9 @@ export function SharedSheet() {
                 <div className="section-icon"><FileWarning size={19} aria-hidden="true" /></div>
                 <h2>This share link is invalid</h2>
                 <p>Ask the sender for a new link or open the editor to create your own sheet.</p>
-                <Link className="button button-primary w-fit" href="/">Open editor</Link>
+                <Button asChild className="w-fit">
+                  <Link href="/">Open editor</Link>
+                </Button>
               </>
             )}
           </div>

@@ -60,34 +60,6 @@
     @apply order-last mr-0 flex max-w-none basis-full justify-end text-danger sm:order-none sm:mr-2 sm:max-w-52 sm:basis-auto sm:justify-start;
   }
 
-  .button {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 py-2 text-sm font-bold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-55;
-  }
-
-  .button svg {
-    @apply shrink-0;
-  }
-
-  .button-primary {
-    @apply bg-forest text-white hover:bg-[#18372a];
-  }
-
-  .button-secondary {
-    @apply border-line bg-white text-forest hover:border-[#91a595] hover:bg-[#f4f8f2];
-  }
-
-  .button-quiet {
-    @apply text-muted hover:bg-leaf hover:text-ink;
-  }
-
-  .icon-button {
-    @apply inline-grid size-11 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-leaf hover:text-forest;
-  }
-
-  .danger-button:hover {
-    @apply bg-[#f8ebea] text-danger;
-  }
-
   .workspace {
     @apply pt-7 pb-12 sm:pt-10 sm:pb-16;
   }
@@ -102,10 +74,6 @@
 
   .workspace-intro p {
     @apply mt-2 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted sm:text-base;
-  }
-
-  .preview-jump {
-    @apply lg:hidden;
   }
 
   .workspace-grid {
@@ -145,23 +113,6 @@
 
   .field-label {
     @apply flex min-w-0 flex-col gap-1.5 text-[0.8125rem] font-bold;
-  }
-
-  .field {
-    @apply block min-h-11 w-full min-w-0 rounded-lg border border-line bg-[#fafbf9] px-3 py-2 text-base font-normal text-ink placeholder:text-[#697870] disabled:opacity-65 sm:text-sm;
-  }
-
-  .field:hover {
-    @apply border-[#a1b3a4];
-  }
-
-  .field:focus {
-    @apply border-[#578168] bg-white;
-  }
-
-  .field[type="date"],
-  .field[type="time"] {
-    @apply appearance-none text-left tabular-nums;
   }
 
   .entry-list {
@@ -413,11 +364,11 @@
     column-gap: 0.5rem;
   }
 
-  .header-actions .button {
+  .header-actions [data-slot="button"] {
     padding-inline: 0.55rem;
   }
 
-  .header-actions .button svg {
+  .header-actions [data-slot="button"] svg {
     width: 0.875rem;
   }
 }
