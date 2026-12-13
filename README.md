@@ -49,7 +49,7 @@ Choose **Print** in the editor or on a shared sheet. In the browser dialog, sele
 
 ## Manage shoot days
 
-Use **New call sheet** to start a blank sheet without replacing your current one. If an empty sheet already exists, it opens instead of creating another. A sheet is empty when it has no shoot details, scenes, or cast entries. Choose a sheet from **Open a saved sheet** to view or edit an earlier day. Each sheet is identified by its shoot date and location, and changes save automatically.
+Use **New call sheet** to start a blank sheet without replacing your current one. The button becomes available once the open sheet has both a shoot date and a general call time, or at least one scene or cast entry. If another unfinished sheet has neither a complete date and call time nor any entries, it opens instead of creating another, preserving any shoot details already entered. Choose a sheet from **Open a saved sheet** to view or edit an earlier day. Each sheet is identified by its shoot date and location, and changes save automatically.
 
 **Delete sheet** asks for confirmation and removes only that sheet; existing snapshot links continue to work.
 

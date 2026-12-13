@@ -83,7 +83,8 @@ export function SheetWorkspace() {
 
   function createSheet() {
     if (!library) return;
-    persistLibrary(addSheet(library));
+    const next = addSheet(library);
+    if (next !== library) persistLibrary(next);
   }
 
   function selectSheet(id: string) {

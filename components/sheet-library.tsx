@@ -1,6 +1,6 @@
 import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import { formatShootDate } from "@/lib/call-sheet";
-import type { SavedSheet, SheetLibrary as SheetLibraryData } from "@/lib/sheet-library";
+import { canStartAnotherSheet, type SavedSheet, type SheetLibrary as SheetLibraryData } from "@/lib/sheet-library";
 import { Button } from "./ui/button";
 
 export function savedSheetLabel(saved: SavedSheet) {
@@ -31,7 +31,7 @@ export function SheetLibrary({
             <p>Saved automatically on this device.</p>
           </div>
         </div>
-        <Button type="button" disabled={!library} onClick={onCreate}>
+        <Button type="button" disabled={!library || Boolean(active && !canStartAnotherSheet(active.sheet))} onClick={onCreate}>
           <Plus size={17} /> New call sheet
         </Button>
       </div>

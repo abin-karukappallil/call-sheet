@@ -57,6 +57,8 @@ describe("saved sheet library", () => {
     expect(reused.sheets).toEqual(library.sheets);
     const nextSheet = { ...emptySheet, details: { date: "2026-12-15", location: "", callTime: "" } };
     library = updateSavedSheet(library, nextId, { sheet: nextSheet });
+    expect(addSheet({ ...library, activeId: originalId }).activeId).toBe(nextId);
+    expect(addSheet({ ...library, activeId: originalId }).sheets).toEqual(library.sheets);
 
     expect(library.sheets.find(({ id }) => id === originalId)?.sheet).toEqual(previousSheet);
     expect(library.sheets.find(({ id }) => id === nextId)?.sheet).toEqual(nextSheet);
@@ -73,6 +75,41 @@ describe("saved sheet library", () => {
       sheets: library.sheets.map((saved) => ({ ...saved, status: "done" })),
     }));
     expect(readSheetLibrary(storage)).toEqual(library);
+  });
+
+  it("reuses sheets without entries until both the date and call time are set", () => {
+    for (const details of [
+      emptySheet.details,
+      { ...emptySheet.details, date: previousSheet.details.date },
+      { ...emptySheet.details, location: previousSheet.details.location },
+      { ...emptySheet.details, callTime: previousSheet.details.callTime },
+    ]) {
+      const library = createSheetLibrary({ ...emptySheet, details });
+      expect(addSheet(library)).toBe(library);
+      expect(addSheet(addSheet(library)).sheets).toHaveLength(1);
+      expect(library.sheets[0].sheet.details).toEqual(details);
+
+      const storage = memoryStorage();
+      writeSheetLibrary(storage, library);
+      const restored = readSheetLibrary(storage);
+      expect(addSheet(restored)).toEqual(library);
+    }
+  });
+
+  it("allows another sheet with a date and call time, scenes, or cast", () => {
+    for (const sheet of [
+      { ...emptySheet, details: { date: "2026-12-15", location: "", callTime: "00:00" } },
+      { ...emptySheet, details: previousSheet.details },
+      { ...emptySheet, scenes: previousSheet.scenes },
+      { ...emptySheet, cast: previousSheet.cast },
+    ]) {
+      const library = createSheetLibrary(sheet);
+      const next = addSheet(library);
+      expect(next.sheets).toHaveLength(2);
+      expect(next.activeId).not.toBe(library.activeId);
+      expect(next.sheets.find(({ id }) => id === library.activeId)?.sheet).toEqual(sheet);
+      expect(addSheet(next)).toBe(next);
+    }
   });
 
   it("opens another sheet when deleting the current one and preserves the selection when deleting another", () => {

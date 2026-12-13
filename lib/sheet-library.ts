@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { callSheetSchema, emptySheet, type CallSheet } from "./call-sheet";
+import { callSheetSchema, dateSchema, emptySheet, timeSchema, type CallSheet } from "./call-sheet";
 
 export const sheetLibraryStorageKey = "call-sheet:library:v1";
 export const legacyDraftStorageKey = "call-sheet:draft:v1";
@@ -50,10 +50,13 @@ export function writeSheetLibrary(storage: LibraryStorage, library: SheetLibrary
   storage.removeItem(legacyDraftStorageKey);
 }
 
+export function canStartAnotherSheet(sheet: CallSheet): boolean {
+  return (dateSchema.safeParse(sheet.details.date).success && timeSchema.safeParse(sheet.details.callTime).success) ||
+    sheet.scenes.length > 0 || sheet.cast.length > 0;
+}
+
 export function addSheet(library: SheetLibrary): SheetLibrary {
-  const isEmpty = ({ sheet }: SavedSheet) =>
-    !sheet.details.date && !sheet.details.location.trim() && !sheet.details.callTime &&
-    sheet.scenes.length === 0 && sheet.cast.length === 0;
+  const isEmpty = ({ sheet }: SavedSheet) => !canStartAnotherSheet(sheet);
   const active = library.sheets.find(({ id }) => id === library.activeId);
   const existing = active && isEmpty(active) ? active : library.sheets.find(isEmpty);
   if (existing) {
