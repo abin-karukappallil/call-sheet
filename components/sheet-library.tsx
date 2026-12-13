@@ -32,7 +32,7 @@ export function SheetLibrary({
           </div>
         </div>
         <Button type="button" disabled={!library} onClick={onCreate}>
-          <Plus size={17} /> New day sheet
+          <Plus size={17} /> New call sheet
         </Button>
       </div>
 
