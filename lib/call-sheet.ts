@@ -62,15 +62,25 @@ const sharePayloadSchema = z.object({
 export function serializeSheet(sheet: CallSheet): string | null {
   const parsed = sharePayloadSchema.safeParse({ version: shareVersion, sheet });
   if (!parsed.success) return null;
+  const bytes = new TextEncoder().encode(JSON.stringify(parsed.data));
+  const binary = Array.from(bytes, byte => String.fromCharCode(byte)).join("");
 
-  const encoded = encodeURIComponent(JSON.stringify(parsed.data));
+  const encoded = btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
   return encoded.length <= maxShareLength ? encoded : null;
 }
 
 export function deserializeSheet(encoded: string): CallSheet | null {
   if (!encoded || encoded.length > maxShareLength) return null;
-  try {
-    const data: unknown = JSON.parse(decodeURIComponent(encoded));
+   try {
+    const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    const json = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const data: unknown = JSON.parse(json);
+
     return sharePayloadSchema.safeParse(data).data?.sheet ?? null;
   } catch {
     return null;
