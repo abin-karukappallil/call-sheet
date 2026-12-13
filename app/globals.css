@@ -1,26 +1,511 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --color-canvas: #f6f7f3;
+  --color-ink: #19251e;
+  --color-muted: #55645b;
+  --color-line: #dce3da;
+  --color-forest: #254638;
+  --color-leaf: #e9f0e5;
+  --color-lime: #d9eea6;
+  --color-danger: #9d3232;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :focus-visible {
+    outline: 2px solid #3d6e56;
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .page-width {
+    @apply mx-auto w-[min(100%-2rem,75rem)] sm:w-[min(100%-3rem,75rem)];
+  }
+
+  .skip-link {
+    @apply fixed top-2 left-2 z-50 -translate-y-[150%] rounded-lg bg-forest px-4 py-3 text-white focus:translate-y-0 print:hidden;
+  }
+
+  .site-header {
+    @apply border-b border-line bg-white;
+  }
+
+  .header-inner {
+    @apply flex min-h-[4.375rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2;
+  }
+
+  .brand {
+    @apply inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-md text-lg font-extrabold tracking-tight;
+  }
+
+  .brand-icon {
+    @apply grid size-9 place-items-center rounded-[0.6rem] bg-lime text-forest;
+  }
+
+  .header-actions {
+    @apply ml-auto flex flex-wrap items-center justify-end gap-2;
+  }
+
+  .storage-status {
+    @apply mr-2 hidden max-w-52 items-center gap-2 text-[0.8125rem] font-medium text-muted sm:order-0 sm:flex;
+  }
+
+  .storage-problem {
+    @apply order-last mr-0 flex max-w-none basis-full justify-end text-danger sm:order-none sm:mr-2 sm:max-w-52 sm:basis-auto sm:justify-start;
+  }
+
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 py-2 text-sm font-bold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .button svg {
+    @apply shrink-0;
+  }
+
+  .button-primary {
+    @apply bg-forest text-white hover:bg-[#18372a];
+  }
+
+  .button-secondary {
+    @apply border-line bg-white text-forest hover:border-[#91a595] hover:bg-[#f4f8f2];
+  }
+
+  .button-quiet {
+    @apply text-muted hover:bg-leaf hover:text-ink;
+  }
+
+  .icon-button {
+    @apply inline-grid size-11 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-leaf hover:text-forest;
+  }
+
+  .danger-button:hover {
+    @apply bg-[#f8ebea] text-danger;
+  }
+
+  .workspace {
+    @apply pt-7 pb-12 sm:pt-10 sm:pb-16;
+  }
+
+  .workspace-intro {
+    @apply mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8;
+  }
+
+  .workspace-intro h1 {
+    @apply text-[clamp(2rem,4.5vw,2.75rem)] leading-[1.12] font-extrabold tracking-[-0.05em];
+  }
+
+  .workspace-intro p {
+    @apply mt-2 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted sm:text-base;
+  }
+
+  .preview-jump {
+    @apply lg:hidden;
+  }
+
+  .workspace-grid {
+    @apply grid items-start gap-6 lg:grid-cols-[minmax(0,1.14fr)_minmax(0,1fr)];
+  }
+
+  .workspace-editor,
+  .editor-column {
+    @apply grid min-w-0 gap-4;
+  }
+
+  .editor-card {
+    @apply min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-5;
+    container-type: inline-size;
+  }
+
+  .section-heading {
+    @apply mb-4 flex items-center gap-2.5 sm:mb-5;
+  }
+
+  .section-heading h2 {
+    @apply text-[1.0625rem] font-extrabold tracking-[-0.025em];
+  }
+
+  .section-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-lg bg-leaf text-forest;
+  }
+
+  .entry-count {
+    @apply ml-auto min-w-7 rounded-md bg-canvas px-2 py-1 text-center text-xs font-bold text-muted tabular-nums;
+  }
+
+  .details-fields,
+  .entry-fields {
+    @apply grid min-w-0 gap-3.5;
+  }
+
+  .field-label {
+    @apply flex min-w-0 flex-col gap-1.5 text-[0.8125rem] font-bold;
+  }
+
+  .field {
+    @apply block min-h-11 w-full min-w-0 rounded-lg border border-line bg-[#fafbf9] px-3 py-2 text-base font-normal text-ink placeholder:text-[#697870] disabled:opacity-65 sm:text-sm;
+  }
+
+  .field:hover {
+    @apply border-[#a1b3a4];
+  }
+
+  .field:focus {
+    @apply border-[#578168] bg-white;
+  }
+
+  .field[type="date"],
+  .field[type="time"] {
+    @apply appearance-none text-left tabular-nums;
+  }
+
+  .entry-list {
+    @apply mt-4 divide-y divide-line border-t border-line;
+  }
+
+  .entry-list li {
+    @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 py-2;
+  }
+
+  .entry-summary {
+    @apply grid gap-0.5 text-sm wrap-anywhere;
+  }
+
+  .entry-summary span {
+    @apply text-muted;
+  }
+
+  .entry-list time {
+    @apply text-xs font-bold whitespace-nowrap text-forest tabular-nums sm:text-sm;
+  }
+
+  .error-text {
+    @apply text-sm font-medium text-danger;
+  }
+
+  .scene-helper {
+    @apply mt-4 rounded-xl border border-[#d7e4d6] bg-[#f0f5ee];
+  }
+
+  .scene-helper summary {
+    @apply flex min-h-16 cursor-pointer list-none items-center gap-2.5 rounded-xl px-3 py-2.5 text-forest transition-colors hover:bg-[#e9f1e6];
+  }
+
+  .scene-helper summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .helper-icon {
+    @apply grid size-8 shrink-0 place-items-center rounded-lg bg-white;
+  }
+
+  .scene-helper summary strong {
+    @apply block text-sm font-extrabold;
+  }
+
+  .scene-helper summary span span {
+    @apply mt-0.5 block text-xs leading-snug text-muted;
+  }
+
+  .helper-chevron {
+    @apply shrink-0;
+  }
+
+  .scene-helper[open] .helper-chevron {
+    @apply rotate-180;
+  }
+
+  .helper-body {
+    @apply grid gap-4 px-3 pb-3;
+  }
+
+  .review-row {
+    @apply grid min-w-0 gap-2 rounded-lg border border-line bg-white p-3;
+  }
+
+  .review-row legend {
+    @apply px-1.5 text-xs font-bold text-forest;
+  }
+
+  .review-row button {
+    @apply justify-self-end;
+  }
+
+  .preview-column {
+    @apply min-w-0 scroll-mt-4 rounded-2xl border border-[#dbe4da] bg-[#edf2eb] p-3 sm:p-4;
+  }
+
+  .preview-header {
+    @apply mb-3 flex items-center justify-between px-1 text-[0.8125rem] font-bold text-forest sm:mb-4;
+  }
+
+  .preview-header span {
+    @apply flex items-center gap-2;
+  }
+
+  .sheet-paper {
+    @apply overflow-hidden rounded-xl border border-line bg-white;
+    box-shadow: 0 2px 4px #2241330b;
+    container-type: inline-size;
+  }
+
+  .sheet-masthead {
+    @apply flex min-h-[6.75rem] flex-wrap items-center justify-between gap-3 bg-forest px-4 py-4 text-white sm:px-6;
+  }
+
+  .masthead-title {
+    @apply flex items-center gap-2.5;
+  }
+
+  .masthead-title svg {
+    @apply shrink-0 text-lime;
+  }
+
+  .masthead-title h2 {
+    @apply text-[1.8125rem] leading-none font-extrabold tracking-[-0.05em] sm:text-[2.125rem];
+  }
+
+  .masthead-call {
+    @apply grid justify-items-start gap-1 border-l border-white/25 pl-3 sm:pl-4;
+  }
+
+  .masthead-call time,
+  .call-pending {
+    @apply text-lg leading-none font-extrabold whitespace-nowrap text-lime tabular-nums sm:text-[1.375rem];
+  }
+
+  .masthead-call .sheet-label {
+    @apply text-[#e1ede1];
+  }
+
+  .sheet-label {
+    @apply flex items-center gap-1.5 text-[0.6875rem] leading-tight font-extrabold tracking-[0.08em] text-muted uppercase;
+  }
+
+  .sheet-details {
+    @apply grid grid-cols-2 gap-3 border-b border-line bg-[#f9faf7] px-4 py-4 sm:gap-5 sm:px-6 sm:py-5;
+  }
+
+  .sheet-details > div {
+    @apply min-w-0;
+  }
+
+  .sheet-details dd {
+    @apply mt-1.5 text-sm font-bold wrap-anywhere;
+  }
+
+  .sheet-body {
+    @apply grid gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-6;
+  }
+
+  .schedule-heading {
+    @apply mb-2.5 flex items-center gap-2 text-[0.9375rem] leading-snug font-extrabold;
+  }
+
+  .schedule-heading svg {
+    @apply shrink-0 text-forest;
+  }
+
+  .schedule-table {
+    @apply w-full table-fixed border-separate border-spacing-0 text-left text-[0.8125rem];
+  }
+
+  .schedule-table th {
+    @apply border-y border-line bg-[#f1f4ee] px-2 py-2 text-[0.625rem] leading-tight font-extrabold tracking-[0.07em] text-muted uppercase sm:px-2.5 sm:text-[0.6875rem];
+  }
+
+  .schedule-table th:first-child {
+    @apply w-[5.5rem] rounded-l-md border-l whitespace-nowrap sm:w-[6rem];
+  }
+
+  .schedule-table th:last-child {
+    @apply rounded-r-md border-r;
+  }
+
+  .scene-table th:nth-child(2) {
+    @apply w-[3.75rem] sm:w-[5rem];
+  }
+
+  .schedule-table td {
+    @apply border-b border-line px-2 py-2.5 align-top wrap-anywhere sm:px-2.5;
+  }
+
+  .schedule-table time {
+    @apply font-extrabold whitespace-nowrap text-forest tabular-nums;
+  }
+
+  .scene-number {
+    @apply inline-block max-w-full rounded bg-leaf px-1.5 py-0.5 text-xs font-extrabold text-forest;
+  }
+
+  .schedule-table .empty-row {
+    @apply py-4 text-center text-muted;
+  }
+
+  .sheet-footer {
+    @apply flex items-center gap-2 border-t border-line bg-[#f9faf7] px-4 py-3.5 text-xs text-muted sm:px-6;
+  }
+
+  .sheet-footer svg {
+    @apply shrink-0;
+  }
+
+  .share-dialog {
+    @apply m-auto w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-white p-5 text-ink sm:p-6;
+  }
+
+  .share-dialog::backdrop {
+    background: #17291fcc;
+  }
+
+  .dialog-heading {
+    @apply mb-2 flex items-center;
+  }
+
+  .share-dialog h2,
+  .shared-message h2 {
+    @apply text-xl font-extrabold tracking-tight;
+  }
+
+  .share-dialog p,
+  .shared-message p {
+    @apply mt-1 mb-4 text-sm text-muted;
+  }
+
+  .shared-page {
+    @apply max-w-[46rem] py-6 sm:py-10;
+  }
+
+  .shared-label {
+    @apply mb-3 text-sm font-bold text-muted;
+  }
+
+  .shared-message {
+    @apply grid items-start gap-2;
+  }
+}
+
+@container (min-width: 24rem) {
+  .details-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .location-field {
+    grid-column: 1 / -1;
+  }
+
+  .entry-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(7rem, 0.8fr);
+  }
+
+  .scene-fields {
+    grid-template-columns: minmax(5.2rem, 0.7fr) minmax(0, 1.7fr) minmax(7rem, 0.9fr);
+  }
+}
+
+@media (max-width: 35.99rem) {
+  .header-inner {
+    column-gap: 0.5rem;
+  }
+
+  .header-actions .button {
+    padding-inline: 0.55rem;
+  }
+
+  .header-actions .button svg {
+    width: 0.875rem;
+  }
+}
+
+@page {
+  margin: 13mm;
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  .workspace,
+  .shared-page {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .workspace-grid,
+  .sheet-body {
+    display: block;
+  }
+
+  .preview-column,
+  .sheet-paper {
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: white;
+    container-type: normal;
+  }
+
+  .sheet-masthead,
+  .sheet-details,
+  .sheet-footer {
+    border-bottom: 1px solid #888;
+    padding-inline: 0;
+    background: white;
+    color: black;
+  }
+
+  .sheet-masthead {
+    min-height: auto;
+    padding-top: 0;
+  }
+
+  .masthead-call {
+    border-color: #888;
+  }
+
+  .masthead-call .sheet-label,
+  .masthead-call time,
+  .masthead-title svg,
+  .call-pending,
+  .schedule-table time,
+  .schedule-heading svg {
+    color: black;
+  }
+
+  .sheet-body {
+    padding-inline: 0;
+  }
+
+  .sheet-body section + section {
+    margin-top: 1rem;
+  }
+
+  .schedule-heading {
+    break-after: avoid;
+  }
+
+  .schedule-table thead {
+    display: table-header-group;
+  }
+
+  .schedule-table tr,
+  .sheet-details {
+    break-inside: avoid;
+  }
+
+  .schedule-table th,
+  .scene-number {
+    color: black;
+    background: none;
+  }
 }

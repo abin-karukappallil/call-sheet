@@ -1,0 +1,131 @@
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { formatTime, limits } from "@/lib/call-sheet";
+import { EditorSection } from "./editor-section";
+import { EntryFields } from "./entry-fields";
+import type { ComponentProps } from "react";
+
+interface EntryEditorProps<T extends { time: string }> {
+  id: string;
+  title: string;
+  icon: ReactNode;
+  singular: string;
+  entries: (T & { id: string })[];
+  initialValues: T;
+  fields: ComponentProps<typeof EntryFields<T>>["fields"];
+  parse: (value: unknown) => T | null;
+  summarize: (entry: T) => { title: string; subtitle?: string };
+  onChange: (entries: (T & { id: string })[]) => void;
+  children?: ReactNode;
+}
+
+export function EntryEditor<T extends { time: string }>({
+  id,
+  title,
+  icon,
+  singular,
+  entries,
+  initialValues,
+  fields,
+  parse,
+  summarize,
+  onChange,
+  children,
+}: EntryEditorProps<T>) {
+  const [draft, setDraft] = useState(initialValues);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  function resetForm() {
+    setDraft(initialValues);
+    setEditingId(null);
+    setError("");
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const valid = parse(draft);
+    if (!valid) {
+      setError(`Enter valid values for all ${singular} fields.`);
+      return;
+    }
+
+    if (editingId) {
+      onChange(entries.map((entry) => entry.id === editingId ? { ...valid, id: editingId } : entry));
+    } else {
+      if (entries.length >= limits.entries) {
+        setError(`This sheet is limited to ${limits.entries} entries per section.`);
+        return;
+      }
+      onChange([...entries, { ...valid, id: crypto.randomUUID() }]);
+    }
+    resetForm();
+    formRef.current?.querySelector("input")?.focus();
+  }
+
+  return (
+    <EditorSection id={id} title={title} icon={icon} count={entries.length}>
+      <form ref={formRef} onSubmit={submit} aria-label={`Edit ${title.toLowerCase()}`} className="grid gap-3">
+        <div className={`entry-fields ${id === "scenes" ? "scene-fields" : ""}`}>
+          <EntryFields
+            fields={fields}
+            values={draft}
+            onChange={(key, value) => {
+              setDraft({ ...draft, [key]: value });
+              setError("");
+            }}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button className="button button-secondary" type="submit">
+            {editingId ? <Check size={16} /> : <Plus size={16} />}
+            {editingId ? "Save changes" : `Add ${singular}`}
+          </button>
+          {editingId && <button className="button button-quiet" type="button" onClick={resetForm}>Cancel edit</button>}
+        </div>
+        {error && <p className="error-text" role="alert">{error}</p>}
+      </form>
+
+      {entries.length > 0 && (
+        <ul className="entry-list" aria-label={title}>
+          {entries.map((entry) => {
+            const summary = summarize(entry);
+            return (
+              <li key={entry.id}>
+                <div className="entry-summary">
+                  <strong>{summary.title}</strong>
+                  {summary.subtitle && <span>{summary.subtitle}</span>}
+                </div>
+                <time dateTime={entry.time}>{formatTime(entry.time)}</time>
+                <div className="flex">
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={`Edit ${summary.title}`}
+                    onClick={() => {
+                      setDraft(entry);
+                      setEditingId(entry.id);
+                      setError("");
+                      formRef.current?.querySelector("input")?.focus();
+                    }}
+                  ><Pencil size={15} /></button>
+                  <button
+                    type="button"
+                    className="icon-button danger-button"
+                    aria-label={`Remove ${summary.title}`}
+                    onClick={() => {
+                      onChange(entries.filter(({ id: entryId }) => entryId !== entry.id));
+                      if (editingId === entry.id) resetForm();
+                    }}
+                  ><Trash2 size={16} /></button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {children}
+    </EditorSection>
+  );
+}
