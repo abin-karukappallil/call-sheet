@@ -151,7 +151,7 @@ export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) =>
         )}
         <p className="sr-only" role="status">{isLoading ? "Extracting scenes…" : ""}</p>
         {error && <p className="error-text" role="alert">{error}</p>}
-        {notice && <p className="text-sm text-forest" role="status">{notice}</p>}
+        {notice && <p className="text-sm" role="status">{notice}</p>}
       </div>
     </details>
   );

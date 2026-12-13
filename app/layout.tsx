@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/archivo";
 import "./globals.css";
 
 export const metadata: Metadata = {

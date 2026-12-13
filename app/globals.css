@@ -1,15 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
-  --color-canvas: #f6f7f3;
-  --color-ink: #19251e;
-  --color-muted: #55645b;
-  --color-line: #dce3da;
-  --color-forest: #254638;
-  --color-leaf: #e9f0e5;
-  --color-lime: #d9eea6;
-  --color-danger: #9d3232;
+  --font-sans: "Archivo Variable", Arial, sans-serif;
+  --color-canvas: #f6f6f6;
+  --color-ink: #111;
+  --color-muted: #595959;
+  --color-line: #dadada;
+  --color-panel: #ededed;
 }
 
 @layer base {
@@ -17,8 +14,12 @@
     @apply bg-canvas font-sans text-ink;
   }
 
+  ::selection {
+    @apply bg-black text-white;
+  }
+
   :focus-visible {
-    outline: 2px solid #3d6e56;
+    outline: 2px solid var(--color-black);
     outline-offset: 3px;
   }
 }
@@ -29,7 +30,7 @@
   }
 
   .skip-link {
-    @apply fixed top-2 left-2 z-50 -translate-y-[150%] rounded-lg bg-forest px-4 py-3 text-white focus:translate-y-0 print:hidden;
+    @apply fixed top-2 left-2 z-50 -translate-y-[150%] rounded-lg bg-black px-4 py-3 text-white focus:translate-y-0 print:hidden;
   }
 
   .site-header {
@@ -45,7 +46,7 @@
   }
 
   .brand-icon {
-    @apply grid size-9 place-items-center rounded-[0.6rem] bg-lime text-forest;
+    @apply grid size-9 place-items-center rounded-[0.6rem] bg-black text-white;
   }
 
   .header-actions {
@@ -57,7 +58,7 @@
   }
 
   .storage-problem {
-    @apply order-last mr-0 flex max-w-none basis-full justify-end text-danger sm:order-none sm:mr-2 sm:max-w-52 sm:basis-auto sm:justify-start;
+    @apply order-last mr-0 flex max-w-none basis-full justify-end font-bold text-ink sm:order-none sm:mr-2 sm:max-w-52 sm:basis-auto sm:justify-start;
   }
 
   .workspace {
@@ -69,11 +70,11 @@
   }
 
   .workspace-intro h1 {
-    @apply text-[clamp(2rem,4.5vw,2.75rem)] leading-[1.12] font-extrabold tracking-[-0.05em];
+    @apply text-[clamp(2rem,4.5vw,2.75rem)] leading-[1.12] font-black tracking-[-0.04em];
   }
 
   .workspace-intro p {
-    @apply mt-2 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted sm:text-base;
+    @apply mt-2 max-w-[56ch] text-[0.9375rem] leading-relaxed text-pretty text-muted sm:text-base;
   }
 
   .workspace-grid {
@@ -99,7 +100,7 @@
   }
 
   .section-icon {
-    @apply grid size-9 shrink-0 place-items-center rounded-lg bg-leaf text-forest;
+    @apply grid size-9 shrink-0 place-items-center rounded-lg bg-panel;
   }
 
   .entry-count {
@@ -132,19 +133,19 @@
   }
 
   .entry-list time {
-    @apply text-xs font-bold whitespace-nowrap text-forest tabular-nums sm:text-sm;
+    @apply text-xs font-bold whitespace-nowrap tabular-nums sm:text-sm;
   }
 
   .error-text {
-    @apply text-sm font-medium text-danger;
+    @apply border-l-4 border-black pl-2 text-sm font-semibold;
   }
 
   .scene-helper {
-    @apply mt-4 rounded-xl border border-[#d7e4d6] bg-[#f0f5ee];
+    @apply mt-4 rounded-xl border border-line bg-canvas;
   }
 
   .scene-helper summary {
-    @apply flex min-h-16 cursor-pointer list-none items-center gap-2.5 rounded-xl px-3 py-2.5 text-forest transition-colors hover:bg-[#e9f1e6];
+    @apply flex min-h-16 cursor-pointer list-none items-center gap-2.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-panel;
   }
 
   .scene-helper summary::-webkit-details-marker {
@@ -180,7 +181,7 @@
   }
 
   .review-row legend {
-    @apply px-1.5 text-xs font-bold text-forest;
+    @apply px-1.5 text-xs font-bold;
   }
 
   .review-row button {
@@ -188,11 +189,11 @@
   }
 
   .preview-column {
-    @apply min-w-0 scroll-mt-4 rounded-2xl border border-[#dbe4da] bg-[#edf2eb] p-3 sm:p-4;
+    @apply min-w-0 scroll-mt-4 rounded-2xl border border-line bg-panel p-3 sm:p-4;
   }
 
   .preview-header {
-    @apply mb-3 flex items-center justify-between px-1 text-[0.8125rem] font-bold text-forest sm:mb-4;
+    @apply mb-3 flex items-center justify-between px-1 text-[0.8125rem] font-bold sm:mb-4;
   }
 
   .preview-header span {
@@ -201,12 +202,12 @@
 
   .sheet-paper {
     @apply overflow-hidden rounded-xl border border-line bg-white;
-    box-shadow: 0 2px 4px #2241330b;
+    box-shadow: 0 2px 4px #0000000d;
     container-type: inline-size;
   }
 
   .sheet-masthead {
-    @apply flex min-h-[6.75rem] flex-wrap items-center justify-between gap-3 bg-forest px-4 py-4 text-white sm:px-6;
+    @apply flex min-h-[6.75rem] flex-wrap items-center justify-between gap-3 bg-black px-4 py-4 text-white sm:px-6;
   }
 
   .masthead-title {
@@ -214,11 +215,11 @@
   }
 
   .masthead-title svg {
-    @apply shrink-0 text-lime;
+    @apply shrink-0;
   }
 
   .masthead-title h2 {
-    @apply text-[1.8125rem] leading-none font-extrabold tracking-[-0.05em] sm:text-[2.125rem];
+    @apply text-[clamp(1.375rem,8cqi,2.125rem)] leading-none font-black tracking-[-0.04em];
   }
 
   .masthead-call {
@@ -227,11 +228,11 @@
 
   .masthead-call time,
   .call-pending {
-    @apply text-lg leading-none font-extrabold whitespace-nowrap text-lime tabular-nums sm:text-[1.375rem];
+    @apply text-lg leading-none font-extrabold whitespace-nowrap tabular-nums sm:text-[1.375rem];
   }
 
   .masthead-call .sheet-label {
-    @apply text-[#e1ede1];
+    @apply text-neutral-200;
   }
 
   .sheet-label {
@@ -239,7 +240,7 @@
   }
 
   .sheet-details {
-    @apply grid grid-cols-2 gap-3 border-b border-line bg-[#f9faf7] px-4 py-4 sm:gap-5 sm:px-6 sm:py-5;
+    @apply grid grid-cols-2 gap-3 border-b border-line bg-neutral-50 px-4 py-4 sm:gap-5 sm:px-6 sm:py-5;
   }
 
   .sheet-details > div {
@@ -259,7 +260,7 @@
   }
 
   .schedule-heading svg {
-    @apply shrink-0 text-forest;
+    @apply shrink-0;
   }
 
   .schedule-table {
@@ -267,7 +268,7 @@
   }
 
   .schedule-table th {
-    @apply border-y border-line bg-[#f1f4ee] px-2 py-2 text-[0.625rem] leading-tight font-extrabold tracking-[0.07em] text-muted uppercase sm:px-2.5 sm:text-[0.6875rem];
+    @apply border-y border-line bg-canvas px-2 py-2 text-[0.625rem] leading-tight font-extrabold tracking-[0.07em] text-muted uppercase sm:px-2.5 sm:text-[0.6875rem];
   }
 
   .schedule-table th:first-child {
@@ -287,11 +288,11 @@
   }
 
   .schedule-table time {
-    @apply font-extrabold whitespace-nowrap text-forest tabular-nums;
+    @apply font-extrabold whitespace-nowrap tabular-nums;
   }
 
   .scene-number {
-    @apply inline-block max-w-full rounded bg-leaf px-1.5 py-0.5 text-xs font-extrabold text-forest;
+    @apply inline-block max-w-full rounded bg-panel px-1.5 py-0.5 text-xs font-extrabold;
   }
 
   .schedule-table .empty-row {
@@ -299,7 +300,7 @@
   }
 
   .sheet-footer {
-    @apply flex items-center gap-2 border-t border-line bg-[#f9faf7] px-4 py-3.5 text-xs text-muted sm:px-6;
+    @apply flex items-center gap-2 border-t border-line bg-neutral-50 px-4 py-3.5 text-xs text-muted sm:px-6;
   }
 
   .sheet-footer svg {
@@ -311,7 +312,7 @@
   }
 
   .share-dialog::backdrop {
-    background: #17291fcc;
+    @apply bg-black/70;
   }
 
   .dialog-heading {
@@ -425,11 +426,7 @@
   }
 
   .masthead-call .sheet-label,
-  .masthead-call time,
-  .masthead-title svg,
-  .call-pending,
-  .schedule-table time,
-  .schedule-heading svg {
+  .sheet-label {
     color: black;
   }
 

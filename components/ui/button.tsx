@@ -8,10 +8,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-forest text-white hover:bg-[#18372a]",
-        outline: "border-line bg-white text-forest hover:border-[#91a595] hover:bg-[#f4f8f2]",
-        ghost: "text-muted hover:bg-leaf hover:text-ink",
-        "destructive-ghost": "text-muted hover:bg-[#f8ebea] hover:text-danger",
+        default: "bg-black text-white hover:bg-neutral-800",
+        outline: "border-line bg-white text-ink hover:border-neutral-500 hover:bg-canvas",
+        ghost: "text-muted hover:bg-panel hover:text-ink",
+        "destructive-ghost": "text-muted hover:bg-black hover:text-white",
       },
       size: {
         default: "min-h-11 px-3.5 py-2",
