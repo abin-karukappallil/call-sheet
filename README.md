@@ -3,7 +3,8 @@
 Call Sheet is a small film production tool built for a Product Engineering Internship assessment. Enter the details for one shoot, schedule scenes, and set individual cast call times. The live preview puts shooting times and cast arrivals in chronological order.
 
 - Add, edit, and remove scenes and cast members. Scene numbers can be alphanumeric, such as `2A` and `3B`.
-- Resume your draft in the same browser using LocalStorage.
+- Create separate sheets for each shoot day, switch between previous sheets, and delete them with confirmation.
+- Resume your sheets in the same browser using LocalStorage. Existing single drafts are migrated automatically.
 - Paste scene notes into the optional AI helper. Review, correct, or remove the extracted entries before importing them.
 - Share a read-only snapshot via a link, or use **Print** to print the sheet or save it as a PDF.
 
@@ -45,6 +46,14 @@ The helper sends only the pasted notes to Groq. It reads the returned scene JSON
 Complete the shoot date, location, and general call time, then choose **Share link**. A link carries the sheet in its URL fragment, which browsers read locally. Anyone with the link can view the snapshot. Edits made later require a new link. Share links work across devices when created from a public deployment. Use a PDF for sheets that exceed the link size limit.
 
 Choose **Print** in the editor or on a shared sheet. In the browser dialog, select a printer or **Save as PDF**.
+
+## Manage shoot days
+
+Use **New day sheet** to start a blank sheet without replacing your current one. Choose a sheet from **Open a saved sheet** to view or edit an earlier day. Each sheet is identified by its shoot date and location, and changes save automatically.
+
+**Delete sheet** asks for confirmation and removes only that sheet; existing snapshot links continue to work.
+
+Sheets are stored under `call-sheet:library:v1` in the current browser. On first use, the previous `call-sheet:draft:v1` draft moves into the collection after a successful save. Sheets are local to the device and browser profile; clearing site data removes them.
 
 ## Checks
 

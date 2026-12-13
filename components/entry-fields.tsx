@@ -17,8 +17,8 @@ export const sceneFields: readonly EntryField<SceneFields>[] = [
 ];
 
 export const castFields: readonly EntryField<CastFields>[] = [
-  { key: "actor", label: "Actor name", placeholder: "e.g. Jordan Lee", maxLength: limits.name },
-  { key: "character", label: "Character name", placeholder: "e.g. Alex", maxLength: limits.name },
+  { key: "actor", label: "Actor name", maxLength: limits.name },
+  { key: "character", label: "Character name", maxLength: limits.name },
   { key: "time", label: "Call time", type: "time" },
 ];
 

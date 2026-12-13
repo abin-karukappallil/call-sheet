@@ -5,9 +5,13 @@ import {
   ArrowDown, CalendarDays, Check, Clapperboard, Eye, HardDrive, Link2, Printer, UsersRound, X,
 } from "lucide-react";
 import {
-  callSheetSchema, castSchema, dateSchema, detailsSchema, emptySheet, limits, sceneSchema, serializeSheet,
+  castSchema, dateSchema, detailsSchema, emptySheet, limits, sceneSchema, serializeSheet,
   type CallSheet, type SceneFields, type ShootDetails,
 } from "@/lib/call-sheet";
+import {
+  addSheet, createSheetLibrary, deleteSavedSheet, readSheetLibrary, updateSavedSheet, writeSheetLibrary,
+  type SavedSheet, type SheetLibrary as SheetLibraryData,
+} from "@/lib/sheet-library";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EditorSection } from "./editor-section";
@@ -16,50 +20,88 @@ import { castFields, sceneFields } from "./entry-fields";
 import { SceneHelper } from "./scene-helper";
 import { SheetPreview } from "./sheet-preview";
 import { SiteHeader } from "./site-header";
+import { savedSheetLabel, SheetLibrary } from "./sheet-library";
 
-const storageKey = "call-sheet:draft:v1";
 const savedMessage = "Saved on this device";
 
 export function SheetWorkspace() {
-  const [draft, setDraft] = useState<{ sheet: CallSheet; storageMessage: string } | null>(null);
+  const [workspace, setWorkspace] = useState<{ library: SheetLibraryData; storageMessage: string } | null>(null);
+  const [sheetToDelete, setSheetToDelete] = useState<SavedSheet | null>(null);
   const [shareUrl, setShareUrl] = useState("");
   const [shareError, setShareError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const detailsForm = useRef<HTMLFormElement>(null);
   const shareDialog = useRef<HTMLDialogElement>(null);
+  const deleteDialog = useRef<HTMLDialogElement>(null);
   const linkInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let sheet = emptySheet;
+    let library: SheetLibraryData;
     let storageMessage = savedMessage;
     try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored !== null) {
-        const restored = callSheetSchema.safeParse(JSON.parse(stored));
-        if (restored.success) sheet = restored.data;
-        else storageMessage = "Saved draft could not be read";
+      library = readSheetLibrary(localStorage);
+      try {
+        writeSheetLibrary(localStorage, library);
+      } catch {
+        storageMessage = "Changes aren’t saved on this device";
       }
     } catch {
-      storageMessage = "Saved draft could not be read";
+      library = createSheetLibrary();
+      storageMessage = "Saved sheets could not be read";
     }
     // Read from the browser only after the initial HTML has hydrated.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDraft({ sheet, storageMessage });
+    setWorkspace({ library, storageMessage });
   }, []);
 
-  const sheet = draft?.sheet ?? emptySheet;
+  const library = workspace?.library ?? null;
+  const active = library?.sheets.find(({ id }) => id === library.activeId);
+  const sheet = active?.sheet ?? emptySheet;
   const { details } = sheet;
-  const storageProblem = draft && draft.storageMessage !== savedMessage;
+  const storageProblem = workspace && workspace.storageMessage !== savedMessage;
 
-  function save(next: CallSheet) {
+  function persistLibrary(next: SheetLibraryData, requireSaved = false) {
     let storageMessage = savedMessage;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      writeSheetLibrary(localStorage, next);
     } catch {
       storageMessage = "Changes aren’t saved on this device";
+      if (requireSaved) {
+        setWorkspace((current) => current ? { ...current, storageMessage: "Sheet could not be deleted. Try again." } : current);
+        return false;
+      }
     }
-    setDraft({ sheet: next, storageMessage });
+    setWorkspace({ library: next, storageMessage });
     setShareError("");
+    return true;
+  }
+
+  function save(next: CallSheet) {
+    if (!library || !active) return;
+    persistLibrary(updateSavedSheet(library, active.id, { sheet: next }));
+  }
+
+  function createSheet() {
+    if (!library) return;
+    persistLibrary(addSheet(library));
+  }
+
+  function selectSheet(id: string) {
+    if (!library || !library.sheets.some((saved) => saved.id === id)) return;
+    persistLibrary({ ...library, activeId: id });
+  }
+
+  function requestDelete(saved: SavedSheet) {
+    setSheetToDelete(saved);
+    deleteDialog.current?.showModal();
+  }
+
+  function confirmDelete() {
+    if (!library || !sheetToDelete) return;
+    if (persistLibrary(deleteSavedSheet(library, sheetToDelete.id), true)) {
+      deleteDialog.current?.close();
+      setSheetToDelete(null);
+    }
   }
 
   function changeDetails(key: keyof ShootDetails, value: string) {
@@ -109,12 +151,12 @@ export function SheetWorkspace() {
         <div className="header-actions">
           <span className={`storage-status${storageProblem ? " storage-problem" : ""}`} role="status">
             <HardDrive size={15} aria-hidden="true" />
-            {draft?.storageMessage ?? "Restoring draft…"}
+            {workspace?.storageMessage ?? "Opening saved sheets…"}
           </span>
-          <Button variant="outline" type="button" disabled={!draft} onClick={() => window.print()}>
+          <Button variant="outline" type="button" disabled={!active} onClick={() => window.print()}>
             <Printer size={16} /> Print
           </Button>
-          <Button type="button" aria-haspopup="dialog" disabled={!draft} onClick={openShare}>
+          <Button type="button" aria-haspopup="dialog" disabled={!active} onClick={openShare}>
             <Link2 size={17} /> Share link
           </Button>
         </div>
@@ -126,15 +168,31 @@ export function SheetWorkspace() {
             <h1>Call sheet editor</h1>
             <p>Plan your shoot and give your crew a schedule they can take to set.</p>
           </div>
-          <Button asChild variant="outline" className="lg:hidden">
+          {active && <Button asChild variant="outline" className="lg:hidden">
             <a href="#preview"><Eye size={16} /> Preview <ArrowDown size={14} /></a>
-          </Button>
+          </Button>}
         </div>
 
-        <div className="workspace-grid">
-          <div className="editor-column print:hidden" aria-busy={!draft}>
+        <SheetLibrary
+          library={library}
+          onCreate={createSheet}
+          onSelect={selectSheet}
+          onDelete={requestDelete}
+        />
+
+        {!workspace ? (
+          <p className="text-sm text-muted" role="status">Opening saved sheets…</p>
+        ) : !active ? (
+          <div className="library-empty print:hidden">
+            <CalendarDays size={28} aria-hidden="true" />
+            <h2>No call sheets yet</h2>
+            <p>Create a day sheet to start planning your next shoot.</p>
+            <Button type="button" onClick={createSheet}>Create your first sheet</Button>
+          </div>
+        ) : <div className="workspace-grid">
+          <div className="editor-column print:hidden">
             {shareError && <p className="error-text" role="alert">{shareError}</p>}
-            <fieldset disabled={!draft} className="workspace-editor">
+            <fieldset key={active.id} className="workspace-editor">
               <EditorSection id="details" title="Shoot details" icon={<CalendarDays size={17} />}>
                 <form ref={detailsForm} aria-label="Shoot details" onSubmit={(event) => event.preventDefault()} className="details-fields">
                   <label className="field-label">
@@ -194,8 +252,26 @@ export function SheetWorkspace() {
             </div>
             <SheetPreview sheet={sheet} />
           </div>
-        </div>
+        </div>}
       </main>
+
+      <dialog className="share-dialog print:hidden" ref={deleteDialog} aria-labelledby="delete-title"
+        aria-describedby="delete-description" onClose={() => setSheetToDelete(null)}>
+        <h2 id="delete-title">Delete this call sheet?</h2>
+        <p id="delete-description">
+          {sheetToDelete ? savedSheetLabel(sheetToDelete) : "This sheet"} will be removed from this device.
+          This cannot be undone. Existing share links will still work.
+        </p>
+        <div className="flex flex-wrap justify-end gap-2">
+          <form method="dialog">
+            <Button type="submit" variant="outline">Cancel</Button>
+          </form>
+          <Button type="button" onClick={confirmDelete}>Delete sheet</Button>
+        </div>
+        {workspace?.storageMessage === "Sheet could not be deleted. Try again." && (
+          <p className="error-text mt-3" role="alert">{workspace.storageMessage}</p>
+        )}
+      </dialog>
 
       <dialog className="share-dialog print:hidden" ref={shareDialog} aria-labelledby="share-title">
         <div className="dialog-heading">
