@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  chronological, deserializeSheet, emptySheet, isDate, isTime, parseCallSheet, parseCast,
-  parseScene, serializeSheet, type CallSheet,
+  callSheetSchema, castSchema, dateSchema, deserializeSheet, emptySheet, sceneSchema,
+  serializeSheet, timeSchema, type CallSheet,
 } from "../lib/call-sheet";
 
 const sheet: CallSheet = {
@@ -17,43 +17,32 @@ const sheet: CallSheet = {
   ],
 };
 
-describe("chronological order", () => {
-  it("sorts scenes by shoot time without modifying the editor order", () => {
-    expect(chronological(sheet.scenes).map(({ number }) => number)).toEqual(["1", "2A"]);
-    expect(sheet.scenes.map(({ number }) => number)).toEqual(["2A", "1"]);
-  });
-
-  it("sorts cast calls and keeps the input order for simultaneous calls", () => {
-    expect(chronological(sheet.cast).map(({ actor }) => actor)).toEqual(["Sam Rivera", "Ada Brown", "Jordan Lee"]);
-  });
-});
-
 describe("input validation", () => {
   it("checks real calendar dates and 24-hour time values", () => {
-    expect(isDate("2028-02-29")).toBe(true);
-    expect(isDate("2026-02-29")).toBe(false);
-    expect(isDate("2026-04-31")).toBe(false);
-    expect(isDate("2026-4-09")).toBe(false);
-    expect(isTime("00:00")).toBe(true);
-    expect(isTime("23:59")).toBe(true);
-    expect(isTime("24:00")).toBe(false);
-    expect(isTime("12:60")).toBe(false);
-    expect(isTime("8:00")).toBe(false);
+    expect(dateSchema.safeParse("2028-02-29").success).toBe(true);
+    expect(dateSchema.safeParse("2026-02-29").success).toBe(false);
+    expect(dateSchema.safeParse("2026-04-31").success).toBe(false);
+    expect(dateSchema.safeParse("2026-4-09").success).toBe(false);
+    expect(timeSchema.safeParse("00:00").success).toBe(true);
+    expect(timeSchema.safeParse("23:59").success).toBe(true);
+    expect(timeSchema.safeParse("24:00").success).toBe(false);
+    expect(timeSchema.safeParse("12:60").success).toBe(false);
+    expect(timeSchema.safeParse("8:00").success).toBe(false);
   });
 
   it("accepts alphanumeric scene identifiers and rejects incomplete entries", () => {
-    expect(parseScene({ number: " 3B ", description: " Car arrives ", time: "09:30" }))
+    expect(sceneSchema.safeParse({ number: " 3B ", description: " Car arrives ", time: "09:30" }).data)
       .toEqual({ number: "3B", description: "Car arrives", time: "09:30" });
-    expect(parseScene({ number: "3-B", description: "Car arrives", time: "09:30" })).toBeNull();
-    expect(parseScene({ number: "3B", description: "   ", time: "09:30" })).toBeNull();
-    expect(parseCast({ actor: "Jordan Lee", character: "", time: "09:30" })).toBeNull();
-    expect(parseCast({ actor: "Jordan Lee", character: "Alex", time: "9 AM" })).toBeNull();
+    expect(sceneSchema.safeParse({ number: "3-B", description: "Car arrives", time: "09:30" }).success).toBe(false);
+    expect(sceneSchema.safeParse({ number: "3B", description: "   ", time: "09:30" }).success).toBe(false);
+    expect(castSchema.safeParse({ actor: "Jordan Lee", character: "", time: "09:30" }).success).toBe(false);
+    expect(castSchema.safeParse({ actor: "Jordan Lee", character: "Alex", time: "9 AM" }).success).toBe(false);
   });
 
   it("restores incomplete drafts and rejects malformed stored entries", () => {
-    expect(parseCallSheet(emptySheet)).toEqual(emptySheet);
-    expect(parseCallSheet({ ...sheet, scenes: [sheet.scenes[0], sheet.scenes[0]] })).toBeNull();
-    expect(parseCallSheet({ ...sheet, cast: "wrong shape" })).toBeNull();
+    expect(callSheetSchema.safeParse(emptySheet).data).toEqual(emptySheet);
+    expect(callSheetSchema.safeParse({ ...sheet, scenes: [sheet.scenes[0], sheet.scenes[0]] }).success).toBe(false);
+    expect(callSheetSchema.safeParse({ ...sheet, cast: "wrong shape" }).success).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ChevronDown, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
-import { isRecord, parseScene, type SceneFields } from "@/lib/call-sheet";
-import { maxSceneText, parseReviewScenes } from "@/lib/scene-extraction";
+import { sceneSchema, type SceneFields } from "@/lib/call-sheet";
+import { maxSceneText, type SceneExtractionResponse, type SceneNumberContext } from "@/lib/scene-extraction";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { EntryFields, sceneFields } from "./entry-fields";
@@ -10,7 +10,13 @@ interface ReviewScene extends SceneFields {
   id: string;
 }
 
-export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) => boolean }) {
+export function SceneHelper({
+  onImport,
+  recentScenes,
+}: {
+  onImport: (scenes: SceneFields[]) => boolean;
+  recentScenes: SceneNumberContext[];
+}) {
   const [text, setText] = useState("");
   const [review, setReview] = useState<ReviewScene[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -33,23 +39,17 @@ export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) =>
       const response = await fetch("/api/scenes/extract", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-        signal: AbortSignal.timeout(25_000),
+        body: JSON.stringify({ text, recentScenes }),
       });
-      const result: unknown = await response.json();
-      if (!response.ok) {
-        setError(isRecord(result) && typeof result.error === "string"
+      const result: SceneExtractionResponse = await response.json();
+      if (!response.ok || "error" in result) {
+        setError("error" in result
           ? result.error
           : "AI import is unavailable. You can still add scenes manually.");
         return;
       }
 
-      const scenes = parseReviewScenes(result);
-      if (!scenes) {
-        setError("The scene list couldn’t be verified. Try again or add scenes manually.");
-        return;
-      }
-      setReview(scenes.map((scene) => ({ ...scene, id: crypto.randomUUID() })));
+      setReview(result.scenes.map((scene) => ({ ...scene, id: crypto.randomUUID() })));
     } catch {
       setError("AI import couldn’t finish. Try again or add scenes manually.");
     } finally {
@@ -60,16 +60,16 @@ export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) =>
   function importScenes(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!review?.length) return;
-    const scenes = review.map(parseScene);
-    if (scenes.some((scene) => scene === null)) {
+    const parsed = sceneSchema.array().safeParse(review);
+    if (!parsed.success) {
       setError("Complete all scene fields before importing.");
       return;
     }
-    if (!onImport(scenes.filter((scene) => scene !== null))) {
+    if (!onImport(parsed.data)) {
       setError("Remove some scenes from the review or the sheet to make room.");
       return;
     }
-    setNotice(`Added ${scenes.length} ${scenes.length === 1 ? "scene" : "scenes"}.`);
+    setNotice(`Added ${parsed.data.length} ${parsed.data.length === 1 ? "scene" : "scenes"}.`);
     setError("");
     setReview(null);
     setText("");
@@ -106,7 +106,6 @@ export function SceneHelper({ onImport }: { onImport: (scenes: SceneFields[]) =>
             />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted">The pasted text is sent to OpenAI.</p>
             <Button variant="outline" type="submit" disabled={isLoading || Boolean(review?.length)}>
               {isLoading ? <LoaderCircle size={16} className="motion-safe:animate-spin" /> : <Sparkles size={16} />}
               Extract scenes
