@@ -1,7 +1,7 @@
 import { useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import type { z } from "zod";
-import { formatTime, limits } from "@/lib/call-sheet";
+import { formatTime, limits, sortByTime } from "@/lib/call-sheet";
 import { Button } from "@/components/ui/button";
 import { EditorSection } from "./editor-section";
 import { EntryFields } from "./entry-fields";
@@ -37,6 +37,7 @@ export function EntryEditor<T extends { time: string }>({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
+  const sortedEntries = sortByTime(entries);
 
   function resetForm() {
     setDraft(initialValues);
@@ -91,7 +92,7 @@ export function EntryEditor<T extends { time: string }>({
 
       {entries.length > 0 && (
         <ul className="entry-list" aria-label={title}>
-          {entries.map((entry) => {
+          {sortedEntries.map((entry) => {
             const summary = summarize(entry);
             return (
               <li key={entry.id}>

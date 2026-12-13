@@ -1,10 +1,10 @@
 import { CalendarDays, Clapperboard, Clock3, MapPin, UsersRound } from "lucide-react";
-import { formatShootDate, formatTime, type CallSheet } from "@/lib/call-sheet";
+import { formatShootDate, formatTime, sortByTime, type CallSheet } from "@/lib/call-sheet";
 
 export function SheetPreview({ sheet }: { sheet: CallSheet }) {
   const { details } = sheet;
-  const scenes = [...sheet.scenes].sort((first, second) => first.time.localeCompare(second.time));
-  const cast = [...sheet.cast].sort((first, second) => first.time.localeCompare(second.time));
+  const scenes = sortByTime(sheet.scenes);
+  const cast = sortByTime(sheet.cast);
 
   return (
     <article className="sheet-paper" aria-labelledby="sheet-title">

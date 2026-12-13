@@ -51,6 +51,10 @@ export const emptySheet: CallSheet = {
   cast: [],
 };
 
+export function sortByTime<T extends { time: string }>(entries: readonly T[]): T[] {
+  return [...entries].sort((first, second) => first.time.localeCompare(second.time));
+}
+
 const shareVersion = 1;
 const maxShareLength = 60_000;
 
