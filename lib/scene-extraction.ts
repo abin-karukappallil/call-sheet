@@ -4,20 +4,10 @@ import { limits, sceneNumberPattern, type SceneFields } from "./call-sheet";
 export const maxSceneText = 6_000;
 export const maxExtractedScenes = 40;
 
-export interface SceneExtractionResult {
-  scenes: SceneFields[];
-}
-
 export interface SceneNumberContext {
   number: string;
   description: string;
 }
-
-export interface SceneExtractionError {
-  error: string;
-}
-
-export type SceneExtractionResponse = SceneExtractionResult | SceneExtractionError;
 
 const reviewSceneSchema = z.strictObject({
   number: z.string().max(limits.number).regex(new RegExp(`^${sceneNumberPattern}$`)).or(z.literal("")),
