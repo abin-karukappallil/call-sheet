@@ -10,7 +10,7 @@ Call Sheet is a small film production tool built for a Product Engineering Inter
 
 ## Stack
 
-Next.js App Router, React, TypeScript, Tailwind CSS, LocalStorage, the Groq provider through the AI SDK, and Vitest. The editor, shared view, and print layout run in the browser. The scene extraction endpoint runs on the server.
+Next.js App Router, React, TypeScript, Tailwind CSS, LocalStorage, tRPC, TanStack React Query, the Groq provider through the AI SDK, and Vitest. The editor, shared view, and print layout run in the browser. Scene extraction runs on the server through the public `scenes.extract` tRPC mutation at `/api/trpc`. No authentication is required.
 
 ## Run locally
 
@@ -63,7 +63,7 @@ bun run test
 bun run build
 ```
 
-The Vitest suite exercises chronological ordering, input and draft validation, snapshot encoding and decoding, and parsing of AI scene JSON. It runs without network access or credentials.
+The Vitest suite exercises chronological ordering, input and draft validation, snapshot encoding and decoding, parsing of AI scene JSON, and tRPC request validation and error handling. It runs without network access or credentials.
 
 ## Deploy to Vercel
 
@@ -76,7 +76,8 @@ See [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) an
 
 ## Project structure
 
-- `app/` contains the editor and share routes, global styles, and the AI route handler.
+- `app/` contains the editor and share routes, global styles, and the tRPC route handler.
 - `components/` contains the editor, scene review, and reusable call sheet preview.
 - `lib/` contains the data types, validators, sorting, snapshot serialization, and AI response validation.
+- `trpc/` contains the public procedure setup, app router, and React Query provider, adapted from [ProStack](https://github.com/abin-karukappallil/ProStack) with only the pieces used here.
 - `tests/` contains the Vitest suites.

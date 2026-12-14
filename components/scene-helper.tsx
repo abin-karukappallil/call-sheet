@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { ChevronDown, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
 import { sceneSchema, type SceneFields } from "@/lib/call-sheet";
-import { maxSceneText, type SceneExtractionResponse, type SceneNumberContext } from "@/lib/scene-extraction";
+import { maxSceneText, type SceneNumberContext } from "@/lib/scene-extraction";
+import { trpc } from "@/trpc/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { EntryFields, sceneFields } from "./entry-fields";
@@ -19,11 +20,21 @@ export function SceneHelper({
 }) {
   const [text, setText] = useState("");
   const [review, setReview] = useState<ReviewScene[] | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const extraction = trpc.scenes.extract.useMutation({
+    onSuccess(result) {
+      setReview(result.scenes.map((scene) => ({ ...scene, id: crypto.randomUUID() })));
+    },
+    onError(error) {
+      setError(error.data?.code === "BAD_REQUEST"
+        ? `Enter a scene list up to ${maxSceneText.toLocaleString("en-US")} characters.`
+        : error.data ? error.message : "AI import couldn’t finish. Try again or add scenes manually.");
+    },
+  });
+  const isLoading = extraction.isPending;
 
-  async function extract(event: FormEvent<HTMLFormElement>) {
+  function extract(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isLoading || review?.length) return;
     if (!text.trim()) {
@@ -31,30 +42,10 @@ export function SceneHelper({
       return;
     }
 
-    setIsLoading(true);
     setError("");
     setNotice("");
     setReview(null);
-    try {
-      const response = await fetch("/api/scenes/extract", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, recentScenes }),
-      });
-      const result: SceneExtractionResponse = await response.json();
-      if (!response.ok || "error" in result) {
-        setError("error" in result
-          ? result.error
-          : "AI import is unavailable. You can still add scenes manually.");
-        return;
-      }
-
-      setReview(result.scenes.map((scene) => ({ ...scene, id: crypto.randomUUID() })));
-    } catch {
-      setError("AI import couldn’t finish. Try again or add scenes manually.");
-    } finally {
-      setIsLoading(false);
-    }
+    extraction.mutate({ text, recentScenes });
   }
 
   function importScenes(event: FormEvent<HTMLFormElement>) {
